@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家中小学智慧教育平台 - 资源下载工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .version {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .description {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .result-link {
+            word-break: break-all;
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fdf0ef;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 国家中小学智慧教育平台</h1>
+        <div class="version">资源下载工具 v1.0.0</div>
+        
+        <div class="description">
+            📌 请在下方输入资源页面的网址<br>
+            🔗 示例：https://basic.smartedu.cn/tchMaterial/detail?contentType=assets_document&contentId=...<br>
+            💡 点击"解析链接"按钮获取真实下载地址
+        </div>
+
+        <div class="input-group">
+            <label for="urlInput">资源链接：</label>
+            <textarea id="urlInput" placeholder="请输入资源页面URL..."></textarea>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="parseLink()">🔍 解析链接</button>
+            <button class="btn-secondary" onclick="clearAll()">🗑️ 清空</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>正在解析...</div>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result" id="result">
+            <div class="result-title">📥 下载链接：</div>
+            <div class="result-link" id="downloadLink"></div>
+            <button class="copy-btn" onclick="copyLink()">📋 复制链接</button>
+        </div>
+    </div>
+
+    <script>
+        // 配置
+        const API_BASE = window.location.origin; // 使用当前域名作为API基础地址
+        const PROXY_URL = `${API_BASE}/api/proxy`;
+        
+        let accessToken = null;
+
+        // 代理请求函数（解决CORS问题）
+        async function proxyRequest(url) {
+            const params = new URLSearchParams({
+                url: url,
+                token: accessToken || ''
+            });
+            
+            const response = await fetch(`${PROXY_URL}?${params}`);
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || `HTTP ${response.status}`);
+            }
+            
+            return await response.json();
+        }
+
+        // 从localStorage加载token
+        function loadAccessToken() {
+            const token = localStorage.getItem('smartedu_token');
+            if (token) {
+                accessToken = token;
+            }
+        }
+
+        // 保存token
+        function saveAccessToken(token) {
+            localStorage.setItem('smartedu_token', token);
+            accessToken = token;
+        }
+
+        // 解析资源链接
+        async function parse(url) {
+            try {
+                // 1. 提取contentId和contentType
+                let contentId = null;
+                let contentType = null;
+                
+                const queryString = url.substring(url.indexOf('?') + 1);
+                const params = queryString.split('&');
+                
+                for (const param of params) {
+                    const [key, value] = param.split('=');
+                    if (key === 'contentId') {
+                        contentId = value;
+                    } else if (key === 'contentType') {
+                        contentType = value;
+                    }
+                }
+                
+                if (!contentId) {
+                    throw new Error('无法从URL中提取contentId');
+                }
+                
+                if (!contentType) {
+                    contentType = 'assets_document';
+                }
+
+                // 2. 获取资源信息（通过代理）
+                let data;
+                if (url.match(/^https?:\/\/([^\/]+)\/syncClassroom\/basicWork\/detail/)) {
+                    // 基础性作业
+                    data = await proxyRequest(`https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/special_edu/resources/details/${contentId}.json`);
+                } else if (contentType === 'thematic_course') {
+                    // 专题课程
+                    data = await proxyRequest(`https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/special_edu/resources/details/${contentId}.json`);
+                } else {
+                    // 普通电子课本
+                    data = await proxyRequest(`https://s-file-1.ykt.cbern.com.cn/zxx/ndrv2/resources/tch_material/details/${contentId}.json`);
+                }
+
+                const title = data.title || '未命名资源';
+
+                // 3. 获取资源下载链接
+                let resourceUrl = null;
+                
+                for (const item of data.ti_items || []) {
+                    if (item.ti_is_source_file) {
+                        resourceUrl = item.ti_storage;
+                        
+                        if (resourceUrl) {
+                            resourceUrl = resourceUrl.replace(
+                                'cs_path:${ref-path}',
+                                accessToken ? 'https://r1-ndr-private.ykt.cbern.com.cn' : 'https://c1.ykt.cbern.com.cn'
+                            );
+                        } else {
+                            resourceUrl = (item.ti_storages || []).find(url => url);
+                            
+                            if (resourceUrl && !accessToken) {
+                                resourceUrl = resourceUrl.replace(
+                                    /^https?:\/\/(?:.+)\.ykt\.cbern\.com\.cn\/(.+)$/,
+                                    'https://c1.ykt.cbern.com.cn/$1'
+                                );
+                            }
+                        }
+                        break;
+                    }
+                }
+
+                // 如果是专题课程且未找到资源，尝试从resources列表获取
+                if (!resourceUrl && contentType === 'thematic_course') {
+                    const resourcesData = await proxyRequest(
+                        `https://s-file-1.ykt.cbern.com.cn/zxx/ndrs/special_edu/thematic_course/${contentId}/resources/list.json`
+                    );
+                    
+                    for (const resource of resourcesData) {
+                        if (resource.resource_type_code === 'assets_document') {
+                            for (const item of resource.ti_items || []) {
+                                if (item.ti_is_source_file) {
+                                    resourceUrl = item.ti_storage;
+                                    
+                                    if (resourceUrl) {
+                                        resourceUrl = resourceUrl.replace(
+                                            'cs_path:${ref-path}',
+                                            accessToken ? 'https://r1-ndr-private.ykt.cbern.com.cn' : 'https://c1.ykt.cbern.com.cn'
+                                        );
+                                    } else {
+                                        resourceUrl = (item.ti_storages || []).find(url => url);
+                                        
+                                        if (resourceUrl && !accessToken) {
+                                            resourceUrl = resourceUrl.replace(
+                                                /^https?:\/\/(?:.+)\.ykt\.cbern\.com\.cn\/(.+)$/,
+                                                'https://c1.ykt.cbern.com.cn/$1'
+                                            );
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                            if (resourceUrl) break;
+                        }
+                    }
+                }
+
+                if (!resourceUrl) {
+                    throw new Error('未找到可下载的资源链接');
+                }
+
+                return { url: resourceUrl, title: title };
+                
+            } catch (error) {
+                console.error('Parse error:', error);
+                throw error;
+            }
+        }
+
+        // 解析按钮点击事件
+        async function parseLink() {
+            const urlInput = document.getElementById('urlInput');
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const result = document.getElementById('result');
+            const downloadLink = document.getElementById('downloadLink');
+            
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                showError('请输入资源链接');
+                return;
+            }
+            
+            // 重置状态
+            error.classList.remove('show');
+            result.classList.remove('show');
+            loading.classList.add('show');
+            
+            try {
+                const { url: downloadUrl, title } = await parse(url);
+                
+                downloadLink.textContent = downloadUrl;
+                result.classList.add('show');
+                loading.classList.remove('show');
+                
+            } catch (err) {
+                loading.classList.remove('show');
+                showError(err.message || '解析失败，请检查链接是否正确');
+            }
+        }
+
+        // 显示错误信息
+        function showError(message) {
+            const error = document.getElementById('error');
+            error.textContent = '❌ ' + message;
+            error.classList.add('show');
+        }
+
+        // 复制链接
+        function copyLink() {
+            const downloadLink = document.getElementById('downloadLink');
+            const text = downloadLink.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const copyBtn = document.querySelector('.copy-btn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ 已复制';
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('复制失败：' + err);
+            });
+        }
+
+        // 清空
+        function clearAll() {
+            document.getElementById('urlInput').value = '';
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+        }
+
+        // 页面加载时初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAccessToken();
+            
+            // 支持Ctrl+Enter快速解析
+            document.getElementById('urlInput').addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    parseLink();
+                }
+            });
+            
+            // 检查是否在本地服务器运行
+            if (window.location.protocol === 'file:') {
+                alert('⚠️ 请使用本地服务器运行此应用！\n\n请在终端执行：\n1. npm install\n2. node server.js\n3. 打开浏览器访问 http://localhost:3000');
+            }
+        });
+    </script>
+</body>
+</html>

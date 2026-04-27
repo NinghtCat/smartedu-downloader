@@ -1,0 +1,22 @@
+{
+  "name": "smartedu-downloader",
+  "version": "1.0.0",
+  "description": "国家中小学智慧教育平台资源下载工具 - Web版",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "smartedu",
+    "downloader",
+    "教育平台"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "axios": "^1.6.0"
+  }
+}
